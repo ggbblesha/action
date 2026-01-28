@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Satellite Monitor Demo</title>
+    <style>
+        :root {
+            --bg: #0b1020;
+            --card: #121a33;
+            --muted: #9fb0d0;
+            --text: #eef4ff;
+            --accent: #4da3ff;
+            --danger: #ff4d6d;
+            --ok: #29d17d;
+            --border: rgba(255,255,255,.10);
+            --shadow: 0 14px 40px rgba(0,0,0,.45);
+            --radius: 18px;
+            --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--sans);
+            color: var(--text);
+            background: radial-gradient(1200px 600px at 20% 0%, rgba(77,163,255,.18), transparent 60%), radial-gradient(900px 500px at 80% 10%, rgba(255,77,109,.12), transparent 55%), var(--bg);
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+            .screen.active {
+                display: block;
+            }
+
+        .center {
+            min-height: calc(100vh - 48px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        .btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.05);
+            color: var(--text);
+            padding: 12px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform .06s ease, background .2s ease, border .2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .btn:hover {
+                background: rgba(255,255,255,.08);
+                border-color: rgba(255,255,255,.16);
+            }
+
+            .btn:active {
+                transform: translateY(1px);
+            }
+
+            .btn.primary {
+                background: rgba(77,163,255,.18);
+                border-color: rgba(77,163,255,.35);
+            }
+
+            .btn.danger {
+                background: rgba(255,77,109,.16);
+                border-color: rgba(255,77,109,.34);
+            }
+
+            .btn.ghost {
+                background: rgba(255,255,255,.03);
+            }
+
+            .btn.small {
+                padding: 8px 12px;
+                border-radius: 12px;
+                font-size: 13px;
+            }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .mono {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* LOGIN */
+        .loginBox {
+            width: min(520px, 92vw);
+            text-align: center;
+            padding: 28px 22px;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(77,163,255,.95), rgba(255,77,109,.80));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,.18);
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .loginName {
+            font-size: 22px;
+            font-weight: 900;
+            margin: 2px 0 16px;
+        }
+
+        /* TERRITORY */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+            .topbar h2 {
+                margin: 0;
+                font-size: 18px;
+            }
+
+        .territoryWrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 8px;
+        }
+
+        .territoryCard {
+            width: 700px;
+            height: 700px;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,.25);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            position: relative;
+        }
+
+            .territoryCard img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transform: scale(1.01);
+            }
+
+        .territoryLabel {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            background: rgba(0,0,0,.45);
+            border: 1px solid rgba(255,255,255,.14);
+            padding: 10px 12px;
+            border-radius: 14px;
+            backdrop-filter: blur(6px);
+            font-weight: 800;
+        }
+
+        /* MONITOR */
+        .monitorLayout {
+            display: grid;
+            grid-template-rows: auto auto;
+            gap: 14px;
+        }
+
+        .slideshowBig {
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            background: rgba(0,0,0,.25);
+            box-shadow: var(--shadow);
+            position: relative;
+            min-height: 480px;
+        }
+
+            .slideshowBig img {
+                width: 100%;
+                height: 520px;
+                object-fit: cover;
+                display: block;
+            }
+
+        .navArrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.14);
+            background: rgba(0,0,0,.40);
+            color: rgba(255,255,255,.90);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            user-select: none;
+        }
+
+            .navArrow:hover {
+                background: rgba(0,0,0,.55);
+            }
+
+            .navArrow.left {
+                left: 14px;
+            }
+
+            .navArrow.right {
+                right: 14px;
+            }
+
+        .slideHUD {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.14);
+            background: rgba(0,0,0,.40);
+            backdrop-filter: blur(6px);
+            font-size: 12px;
+            color: rgba(255,255,255,.80);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+            .dot.ok {
+                background: var(--ok);
+            }
+
+            .dot.bad {
+                background: var(--danger);
+            }
+
+        .bottomGrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .territoryCard {
+                width: 92vw;
+                height: 92vw;
+                max-width: 700px;
+                max-height: 700px;
+            }
+
+            .bottomGrid {
+                grid-template-columns: 1fr;
+            }
+
+            .slideshowBig img {
+                height: 380px;
+            }
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,.22);
+        }
+
+        .panelTitle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+            .panelTitle b {
+                font-size: 14px;
+            }
+
+            .panelTitle span {
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+        /* ALERT PAGE */
+        .alertText {
+            border: 1px solid rgba(255,77,109,.35);
+            background: rgba(255,77,109,.12);
+            border-radius: 18px;
+            padding: 14px;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+
+        .thumbs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .thumb {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(0,0,0,.22);
+        }
+
+            .thumb img {
+                width: 100%;
+                height: 140px;
+                object-fit: cover;
+                display: block;
+            }
+
+            .thumb .cap {
+                padding: 10px 12px;
+                color: var(--muted);
+                font-size: 13px;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- SCREEN 1: LOGIN -->
+        <section id="screenLogin" class="screen active">
+            <div class="center">
+                <div class="card loginBox">
+                    <div id="avatar" class="avatar">А</div>
+                    <div id="loginName" class="loginName">Имя Фамилия</div>
+                    <button id="btnLogin" class="btn primary">Зайти</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: TERRITORY -->
+        <section id="screenTerritory" class="screen">
+            <div class="topbar">
+                <button id="btnBackToLogin" class="btn ghost">← Назад</button>
+                <h2>Выбери территорию</h2>
+                <div style="width:120px"></div>
+            </div>
+
+            <div class="territoryWrap">
+                <div id="territoryCard" class="territoryCard" title="Нажми, чтобы открыть мониторинг">
+                    <img id="territoryImg" src="assets/territory.png" alt="territory">
+                    <div class="territoryLabel">Территория №1</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: MONITOR -->
+        <section id="screenMonitor" class="screen">
+            <div class="topbar">
+                <button id="btnBackToTerritory" class="btn ghost">← Назад</button>
+                <h2>Мониторинг территории</h2>
+                <button id="btnAlertGo" class="btn danger">🚨 ALERT!</button>
+            </div>
+
+            <div class="monitorLayout">
+                <div class="slideshowBig">
+                    <div class="slideHUD">
+                        <div class="pill"><span class="dot ok"></span>Кадр: <b id="frameLabel">—</b></div>
+                        <div class="pill"><span class="dot"></span>Зелёность: <b id="greenLabel">—</b></div>
+                    </div>
+
+                    <div class="navArrow left" id="btnPrevBig">‹</div>
+                    <div class="navArrow right" id="btnNextBig">›</div>
+
+                    <img id="timelineBig" alt="timeline">
+                </div>
+
+                <div class="bottomGrid">
+                    <div class="card">
+                        <div class="panelTitle">
+                            <b>График зелёности</b>
+                            <span class="mono">demo-score (RGB)</span>
+                        </div>
+                        <canvas id="greenChart" width="900" height="360"></canvas>
+                    </div>
+
+                    <div class="card">
+                        <div class="panelTitle">
+                            <b>Карта изменений</b>
+                            <span class="mono">последний − первый</span>
+                        </div>
+                        <canvas id="changeMap" width="900" height="360"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: ALERT -->
+        <section id="screenAlert" class="screen">
+            <div class="topbar">
+                <button id="btnBackToMonitor" class="btn ghost">← Назад</button>
+                <h2>ALERT</h2>
+                <div style="width:120px"></div>
+            </div>
+
+            <div class="slideshowBig">
+                <div class="slideHUD">
+                    <div class="pill"><span class="dot bad"></span>ALERT</div>
+                    <div class="pill"><span class="dot"></span>Кадр: <b id="alertFrameLabel">—</b></div>
+                </div>
+
+                <div class="navArrow left" id="btnPrevAlert">‹</div>
+                <div class="navArrow right" id="btnNextAlert">›</div>
+
+                <img id="alertBig" alt="alert slideshow">
+            </div>
+
+            <div class="thumbs">
+                <div class="thumb">
+                    <img id="t1" alt="thumb1">
+                    <div class="cap">1) Было нормально</div>
+                </div>
+                <div class="thumb">
+                    <img id="t2" alt="thumb2">
+                    <div class="cap">2) Стресс</div>
+                </div>
+                <div class="thumb">
+                    <img id="t3" alt="thumb3">
+                    <div class="cap">3) Резкое ухудшение</div>
+                </div>
+            </div>
+
+            <div class="alertText">
+                🚨 <b>Большое изменение</b> на территории. Возможная причина: <b>засуха</b>.<br>
+                Рекомендация: проверить участок на месте (агроном/инспектор).
+                <div class="mono" id="alertMeta" style="margin-top:8px;"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // -----------------------
+        // ПУТИ К ФАЙЛАМ
+        // -----------------------
+        const TIMELINE = [
+            "assets/timeline/01.png",
+            "assets/timeline/02.png",
+            "assets/timeline/03.png",
+            "assets/timeline/04.png",
+            "assets/timeline/05.png",
+            "assets/timeline/06.png",
+            "assets/timeline/07.png",
+        ];
+        const ALERT = [
+            "assets/alert/01.png",
+            "assets/alert/02.png",
+            "assets/alert/03.png",
+        ];
+
+        // -----------------------
+        // ЭКРАНЫ
+        // -----------------------
+        const screens = {
+            login: document.getElementById("screenLogin"),
+            territory: document.getElementById("screenTerritory"),
+            monitor: document.getElementById("screenMonitor"),
+            alert: document.getElementById("screenAlert"),
+        };
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.remove("active"));
+            screens[name].classList.add("active");
+        }
+
+        // -----------------------
+        // РАНДОМ ИМЯ/АВАТАР
+        // -----------------------
+        const firstNames = ["Иван", "Алексей", "Мария", "Екатерина", "Никита", "Анна", "Даниил", "Полина"];
+        const lastNames = ["Петров", "Иванов", "Смирнова", "Кузнецов", "Волкова", "Соколов", "Морозов", "Попова"];
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        const userName = `${pick(firstNames)} ${pick(lastNames)}`;
+        document.getElementById("loginName").textContent = userName;
+        document.getElementById("avatar").textContent = userName[0];
+
+        // -----------------------
+        // ЗАГРУЗКА КАРТИНОК
+        // -----------------------
+        function loadImage(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error("Не удалось загрузить: " + src));
+                img.src = src + "?v=" + Date.now();
+            });
+        }
+
+        // -----------------------
+        // demo-score зелёности (как раньше): ExG = 2G - R - B
+        // -----------------------
+        function computeGreenScore(img) {
+            const c = document.createElement("canvas");
+            const w = 120, h = 120;
+            c.width = w; c.height = h;
+            const ctx = c.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+            let sum = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                sum += (2 * g - r - b);
+            }
+            return sum / (w * h);
+        }
+
+        // -----------------------
+        // ГРАФИК
+        // -----------------------
+        function drawChart(canvas, values) {
+            const ctx = canvas.getContext("2d");
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            // фон
+            ctx.fillStyle = "rgba(0,0,0,0.12)";
+            ctx.fillRect(0, 0, W, H);
+
+            const pad = 42;
+            const minV = Math.min(...values), maxV = Math.max(...values);
+            const range = (maxV - minV) || 1;
+
+            const xs = values.map((_, i) => pad + i * ((W - 2 * pad) / (values.length - 1)));
+            const ys = values.map(v => (H - pad) - ((v - minV) / range) * (H - 2 * pad));
+
+            // оси
+            ctx.strokeStyle = "rgba(255,255,255,0.18)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, pad);
+            ctx.lineTo(pad, H - pad);
+            ctx.lineTo(W - pad, H - pad);
+            ctx.stroke();
+
+            // линия
+            ctx.strokeStyle = "rgba(77,163,255,0.95)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(xs[0], ys[0]);
+            for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], ys[i]);
+            ctx.stroke();
+
+            // точки
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            for (let i = 0; i < xs.length; i++) {
+                ctx.beginPath();
+                ctx.arc(xs[i], ys[i], 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // подписи
+            ctx.fillStyle = "rgba(255,255,255,0.75)";
+            ctx.font = "12px ui-monospace, monospace";
+            ctx.fillText("green-score (demo)", pad, 18);
+
+            ctx.fillStyle = "rgba(255,255,255,0.55)";
+            ctx.fillText(`min ${minV.toFixed(1)} | max ${maxV.toFixed(1)}`, pad, 34);
+
+            // ticks 1..N
+            ctx.fillStyle = "rgba(255,255,255,0.45)";
+            for (let i = 0; i < values.length; i++) {
+                ctx.fillText(String(i + 1), xs[i] - 3, H - pad + 18);
+            }
+        }
+
+        // -----------------------
+        // КАРТА ИЗМЕНЕНИЙ (last - first по ExG на пикселях)
+        // -----------------------
+        function drawChangeMap(canvas, imgFirst, imgLast) {
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            const W = canvas.width, H = canvas.height;
+
+            const smallW = 220, smallH = 220;
+            const c1 = document.createElement("canvas");
+            const c2 = document.createElement("canvas");
+            c1.width = smallW; c1.height = smallH;
+            c2.width = smallW; c2.height = smallH;
+            const x1 = c1.getContext("2d", { willReadFrequently: true });
+            const x2 = c2.getContext("2d", { willReadFrequently: true });
+
+            x1.drawImage(imgFirst, 0, 0, smallW, smallH);
+            x2.drawImage(imgLast, 0, 0, smallW, smallH);
+
+            const d1 = x1.getImageData(0, 0, smallW, smallH).data;
+            const d2 = x2.getImageData(0, 0, smallW, smallH).data;
+
+            const out = ctx.createImageData(smallW, smallH);
+            for (let i = 0; i < d1.length; i += 4) {
+                const r1 = d1[i], g1 = d1[i + 1], b1 = d1[i + 2];
+                const r2 = d2[i], g2 = d2[i + 1], b2 = d2[i + 2];
+
+                const exg1 = 2 * g1 - r1 - b1;
+                const exg2 = 2 * g2 - r2 - b2;
+                const diff = exg2 - exg1;
+
+                const clamp = Math.max(-60, Math.min(60, diff));
+                const t = (clamp + 60) / 120;
+
+                let R, G, B;
+                if (t < 0.5) {
+                    const k = t / 0.5;
+                    R = 40 + 60 * k;
+                    G = 60 + 60 * k;
+                    B = 220;
+                } else {
+                    const k = (t - 0.5) / 0.5;
+                    R = 220;
+                    G = 80 + 80 * (1 - k);
+                    B = 60 + 60 * (1 - k);
+                }
+
+                out.data[i] = R;
+                out.data[i + 1] = G;
+                out.data[i + 2] = B;
+                out.data[i + 3] = 255;
+            }
+
+            const tmp = document.createElement("canvas");
+            tmp.width = smallW; tmp.height = smallH;
+            tmp.getContext("2d").putImageData(out, 0, 0);
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.drawImage(tmp, 0, 0, W, H);
+        }
+
+        // -----------------------
+        // ЛОГИКА МОНИТОРИНГА
+        // -----------------------
+        let timelineImgs = [];
+        let timelineScores = [];
+        let idx = 0;
+
+        const timelineBig = document.getElementById("timelineBig");
+        const frameLabel = document.getElementById("frameLabel");
+        const greenLabel = document.getElementById("greenLabel");
+
+        function showTimeline(i) {
+            idx = (i + timelineImgs.length) % timelineImgs.length;
+            timelineBig.src = timelineImgs[idx].src;
+            frameLabel.textContent = `${String(idx + 1).padStart(2, "0")} / ${timelineImgs.length}`;
+            greenLabel.textContent = timelineScores[idx].toFixed(1);
+        }
+
+        async function initMonitor() {
+            // загрузка 7 кадров
+            timelineImgs = await Promise.all(TIMELINE.map(loadImage));
+            timelineScores = timelineImgs.map(computeGreenScore);
+
+            // нарисовать график и карту изменений
+            drawChart(document.getElementById("greenChart"), timelineScores);
+            drawChangeMap(document.getElementById("changeMap"), timelineImgs[0], timelineImgs[timelineImgs.length - 1]);
+
+            // показать первый кадр
+            showTimeline(0);
+        }
+
+        document.getElementById("btnPrevBig").onclick = () => showTimeline(idx - 1);
+        document.getElementById("btnNextBig").onclick = () => showTimeline(idx + 1);
+
+        // -----------------------
+        // ALERT PAGE (3 кадра + быстрое слайдшоу)
+        // -----------------------
+        let alertImgs = [];
+        let aidx = 0;
+        let alertTimer = null;
+
+        const alertBig = document.getElementById("alertBig");
+        const alertFrameLabel = document.getElementById("alertFrameLabel");
+
+        function showAlertFrame(i) {
+            aidx = (i + alertImgs.length) % alertImgs.length;
+            alertBig.src = alertImgs[aidx].src;
+            alertFrameLabel.textContent = `${aidx + 1} / ${alertImgs.length}`;
+        }
+
+        function startFastSlideshow() {
+            stopFastSlideshow();
+            alertTimer = setInterval(() => showAlertFrame(aidx + 1), 450);
+        }
+        function stopFastSlideshow() {
+            if (alertTimer) { clearInterval(alertTimer); alertTimer = null; }
+        }
+
+        document.getElementById("btnPrevAlert").onclick = () => showAlertFrame(aidx - 1);
+        document.getElementById("btnNextAlert").onclick = () => showAlertFrame(aidx + 1);
+
+        async function initAlert() {
+            alertImgs = await Promise.all(ALERT.map(loadImage));
+            showAlertFrame(0);
+
+            // thumb'ы
+            document.getElementById("t1").src = alertImgs[0].src;
+            document.getElementById("t2").src = alertImgs[1].src;
+            document.getElementById("t3").src = alertImgs[2].src;
+
+            // мета
+            const s1 = computeGreenScore(alertImgs[0]);
+            const s2 = computeGreenScore(alertImgs[1]);
+            const s3 = computeGreenScore(alertImgs[2]);
+            document.getElementById("alertMeta").textContent =
+                `demo-score: ${s1.toFixed(1)} → ${s2.toFixed(1)} → ${s3.toFixed(1)} | падение: ${(s3 - s1).toFixed(1)}`;
+
+            // стартуем быстрое слайдшоу
+            startFastSlideshow();
+        }
+
+        // -----------------------
+        // КНОПКИ / ПЕРЕХОДЫ
+        // -----------------------
+        document.getElementById("btnLogin").onclick = () => showScreen("territory");
+        document.getElementById("btnBackToLogin").onclick = () => showScreen("login");
+
+        document.getElementById("territoryCard").onclick = async () => {
+            showScreen("monitor");
+            try {
+                await initMonitor();
+            } catch (e) {
+                alert("Не удалось загрузить картинки timeline. Проверь assets/timeline/01..07.png и assets/territory.png");
+                showScreen("territory");
+            }
+        };
+
+        document.getElementById("btnBackToTerritory").onclick = () => showScreen("territory");
+
+        document.getElementById("btnAlertGo").onclick = async () => {
+            showScreen("alert");
+            try {
+                await initAlert();
+            } catch (e) {
+                alert("Не удалось загрузить картинки alert. Проверь assets/alert/01..03.png");
+                showScreen("monitor");
+            }
+        };
+
+        document.getElementById("btnBackToMonitor").onclick = () => {
+            stopFastSlideshow();
+            showScreen("monitor");
+        };
+
+    </script>
+</body>
+</html>
